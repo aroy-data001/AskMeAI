@@ -21,7 +21,6 @@ while True:
 
     if intent == "yes":
         print("\n=======================")
-        print("AskMeAI: Enter the job description: ")
         jd = input("User: ").strip()
 
         if jd:
