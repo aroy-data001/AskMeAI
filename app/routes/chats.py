@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from uuid import uuid4
 from pydantic import BaseModel, Field
-from app.core.chat_handler import create_conversation_history, handle_chat
+from app.core.chat_handler import create_conversation_history, handle_chat, handle_job_match
 
 class ChatRequest(BaseModel):
     session_id: str | None = None
@@ -10,6 +10,9 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     session_id: str
     message: str
+
+class JDmatching(BaseModel):
+    job_description: str = Field(min_length=1)
 
 app = FastAPI()
 
@@ -38,3 +41,8 @@ def chat(request: ChatRequest):
         session_id=session_id,
         message=answer
     )
+
+@app.post("/match")
+def jd_match(job_desc: JDmatching):
+    result = handle_job_match(job_desc.job_description)
+    return result
