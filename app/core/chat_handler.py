@@ -60,17 +60,23 @@ def handle_chat(user_prompt, conversation_history):
     }
 
     conversation_history.append(user_msg)
+    try:
+        response = client.chat.completions.create(model=model, messages=conversation_history, temperature=0, stream=False)
 
-    response = client.chat.completions.create(model=model, messages=conversation_history, temperature=0, stream=False)
+        stream_text = response.choices[0].message.content
+        if not stream_text:
+            raise ValueError("AI returned nothing!")
+        
+        conversation_history.append({
+                "role": "assistant",
+                "content": stream_text
+            })
+        return stream_text
+    except Exception:
+        if conversation_history[-1]["role"] == "user":
+            conversation_history.pop()
+        raise
 
-    stream_text = response.choices[0].message.content
-
-    conversation_history.append({
-        "role": "assistant",
-        "content": stream_text
-    })
-
-    return stream_text
 
 # If the intention is to give job description
 

@@ -54,12 +54,17 @@ def chat(request: ChatRequest):
 
 @app.post("/match", response_model=JDMatchResponse)
 def jd_match(job_desc: JDmatching):
-    result = handle_job_match(job_desc.job_description)
-
-    if result is None:
-        raise HTTPException(status_code=500, detail="Job match handler returned no result")
     try:
-        answer = json.loads(result)
-    except json.JSONDecodeError as exc:
-        raise HTTPException(status_code=502, detail="502 Bad Gateway!") from exc
+        result = handle_job_match(job_desc.job_description)
+        if result is None:
+            raise HTTPException(status_code=500, detail="Job match handler returned no result")
+        try:
+            answer = json.loads(result)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=502, detail="502 Bad Gateway!") from exc
+    except (APIStatusError, APIConnectionError) as exc:
+        if isinstance(exc, APIStatusError):
+            raise HTTPException(status_code=502, detail="AI service failed") from exc
+        else:
+            raise HTTPException(status_code=503, detail="Unable to connect with AI") from exc 
     return answer
