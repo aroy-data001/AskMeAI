@@ -5,6 +5,7 @@ from groq.types.chat import (
     ChatCompletionUserMessageParam,
     ChatCompletionSystemMessageParam
 )
+from groq import APIConnectionError
 from groq.types.chat.completion_create_params import ResponseFormatResponseFormatJsonObject
 from app.services.resume_parse import extract_resume
 from app.services.resume_format import create_resume_json
@@ -62,7 +63,6 @@ def handle_chat(user_prompt, conversation_history):
     conversation_history.append(user_msg)
     try:
         response = client.chat.completions.create(model=model, messages=conversation_history, temperature=0, stream=False)
-
         stream_text = response.choices[0].message.content
         if not stream_text:
             raise ValueError("AI returned nothing!")
