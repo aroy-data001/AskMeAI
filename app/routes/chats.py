@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 import json
 from app.schemas.job_schema import JDMatchResponse
 from app.core.chat_handler import create_conversation_history, handle_chat, handle_job_match
+from groq import APIConnectionError, APIStatusError
 
 class ChatRequest(BaseModel):
     session_id: str | None = None
@@ -34,8 +35,15 @@ def chat(request: ChatRequest):
         conversation_history[session_id] = create_conversation_history()
     
     history = conversation_history[session_id]
+    answer: str | None = None
+    try:
+        answer = handle_chat(request.message, history)
+    except (APIStatusError, APIConnectionError) as exc:
+        if isinstance(exc, APIStatusError):
+            raise HTTPException(status_code=502, detail="AI service failed") from exc
+        else:
+            raise HTTPException(status_code=503, detail="Unable to connect with AI") from exc
 
-    answer = handle_chat(request.message, history)
     if answer is None:
         raise HTTPException(status_code=500, detail="Chat handler returned no answer")
 
