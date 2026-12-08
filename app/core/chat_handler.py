@@ -150,7 +150,36 @@ def evaluate_resume(jd_json):
     Never assume skills or experience that are not
     supported by the resume.
 
-    Return the evaluation in valid JSON format.
+    
+    Return ONLY valid JSON using exactly this structure:
+
+    {{
+    "match_score": 0.85,
+    "verdict": "Strong match",
+    "evaluation": {{
+        "matching_skills": ["Python", "SQL"],
+        "missing_skills": ["Docker"],
+        "relevant_experience": ["Relevant experience"],
+        "relevant_projects": [
+            {{
+                "name": "Project name",
+                "relevance": "Explanation"
+            }}
+        ],
+        "education_compatibility": "Explanation",
+        "overall_suitability": "Explanation"
+        }}
+    }}
+
+    STRICT OUTPUT RULES:
+    1. Use exactly these keys. Never rename them.
+    2. match_score must be a number between 0 and 1.
+    3. All skill and experience fields must be lists of strings.
+    4. relevant_projects must be a list of objects with name and relevance.
+    5. education_compatibility and overall_suitability must be strings.
+    6. Do not add fields or wrap the JSON in Markdown code fences.
+    7. Do not invent candidate qualifications or experience.
+
     """
 
     user_prompt = "Evaluate the candidate's profile."

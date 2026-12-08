@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from uuid import uuid4
 from pydantic import BaseModel, Field
+import json
+from app.schemas.job_schema import JDMatchResponse
 from app.core.chat_handler import create_conversation_history, handle_chat, handle_job_match
 
 class ChatRequest(BaseModel):
@@ -42,7 +44,12 @@ def chat(request: ChatRequest):
         message=answer
     )
 
-@app.post("/match")
+@app.post("/match", response_model=JDMatchResponse)
 def jd_match(job_desc: JDmatching):
     result = handle_job_match(job_desc.job_description)
-    return result
+
+    if result is None:
+        raise HTTPException(status_code=500, detail="Job match handler returned no result")
+
+    answer = json.loads(result)
+    return answer
