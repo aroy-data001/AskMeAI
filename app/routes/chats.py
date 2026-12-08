@@ -50,6 +50,8 @@ def jd_match(job_desc: JDmatching):
 
     if result is None:
         raise HTTPException(status_code=500, detail="Job match handler returned no result")
-
-    answer = json.loads(result)
+    try:
+        answer = json.loads(result)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=502, detail="502 Bad Gateway!") from exc
     return answer
