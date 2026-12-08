@@ -20,15 +20,6 @@ ENV/
 .env.*
 !.env.example
 
-# =========================
-# Resume files & personal data
-# =========================
-resumes/*
-!resumes/.gitkeep
-
-*.pdf
-*.docx
-*.doc
 
 # =========================
 # IDE / Editor
