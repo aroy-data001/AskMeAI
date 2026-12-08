@@ -11,5 +11,5 @@ my_api_key = os.getenv("groq_api_key")
 if not my_api_key:
     raise ValueError("API key not found!")
 
-model = "openai/gpt-oss-120b"
+model = "openai/gpt-oss-20b"
 client = Groq(api_key=my_api_key)
