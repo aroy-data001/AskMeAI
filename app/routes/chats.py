@@ -1,4 +1,6 @@
+import os
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from uuid import uuid4
 from pydantic import BaseModel, Field
 import json
@@ -18,6 +20,11 @@ class JDmatching(BaseModel):
     job_description: str = Field(min_length=1)
 
 app = FastAPI()
+
+# Allow the browser frontend to call this API. Set CORS_ORIGINS in .env to your
+# deployed frontend URL(s), comma-separated. No wildcard: only listed origins.
+_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 @app.get("/")
 def home():
