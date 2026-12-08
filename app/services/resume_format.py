@@ -32,7 +32,7 @@ def create_resume_json(resume_json):
 
     messages = [sys_msg, user_msg]
 
-    response = client.chat.completions.create(model=model, messages=messages, response_format=response_format, temperature=0)
+    response = client.chat.completions.create(model=model, messages=messages, response_format=response_format, temperature=0, max_tokens=1000)
 
     answer = response.choices[0].message.content
 
