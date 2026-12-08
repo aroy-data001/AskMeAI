@@ -54,3 +54,11 @@ desktop.ini
 tmp/
 temp/
 *.tmp
+
+# =========================
+# Frontend (Node.js / Vite)
+# =========================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
