@@ -3,4 +3,4 @@ uvicorn[standard]
 groq
 pydantic
 python-dotenv
-pypdf
+pypdf 
