@@ -33,6 +33,10 @@ The assistant uses the candidate's resume as its primary knowledge source and ge
 
 **The core principle:** Answers should be grounded in the candidate's actual information, not fabricated qualifications or experience.
 
+## System Architecture
+
+![AskMeAI Architecture](images/mermaid-diagram.png)
+
 ## Key Features
  
 ### 1. AI-Powered Resume-Based Conversations
