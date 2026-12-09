@@ -1,9 +1,8 @@
 """
 Verified portfolio project catalogue for AskMeAI.
 
-Keep repository URLs and project metadata here rather than asking the LLM
-to generate links. The chat layer can select project IDs; the API layer
-should resolve those IDs against this catalogue.
+The LLM never generates project URLs. Project metadata and links are resolved
+from this trusted catalogue.
 """
 
 PROJECTS = [
@@ -11,86 +10,79 @@ PROJECTS = [
         "id": "askmeai",
         "name": "AskMeAI",
         "category": "AI / Generative AI",
-        "description": (
-            "An AI-powered interactive portfolio assistant that lets "
-            "recruiters explore a candidate's professional profile through "
-            "natural-language conversations."
-        ),
+        "description": "An AI-powered interactive portfolio assistant that lets recruiters explore a candidate's professional profile through natural-language conversations.",
         "technologies": ["Python", "FastAPI", "Groq", "React", "TypeScript"],
         "status": "Deployed",
         "github_url": "https://github.com/aroy-data001/AskMeAI",
         "demo_url": "https://askmeai-aroy.app",
         "categories": ["ai", "llm", "backend", "portfolio"],
-        "featured": True,
+        "keywords": ["askmeai", "portfolio assistant", "groq", "fastapi", "generative ai", "llm chatbot"],
     },
     {
         "id": "resume-parser",
         "name": "Resume Parser & Job Match Evaluator",
         "category": "AI / NLP",
-        "description": (
-            "A command-line application that extracts structured information "
-            "from PDF and DOCX resumes, parses job descriptions, and evaluates "
-            "candidate fit using an LLM and Pydantic models."
-        ),
+        "description": "A command-line application that extracts structured information from PDF and DOCX resumes, parses job descriptions, and evaluates candidate fit using an LLM and Pydantic models.",
         "technologies": ["Python", "Groq API", "Pydantic", "pypdf", "python-docx"],
         "status": "CLI implementation",
         "github_url": "https://github.com/aroy-data001/resume-parser",
         "demo_url": None,
         "categories": ["ai", "llm", "nlp", "python"],
-        "featured": True,
+        "keywords": ["resume parser", "resume parsing", "job match", "job matching", "candidate evaluation", "pydantic", "document parsing"],
     },
     {
         "id": "data-warehouse",
         "name": "Data Warehouse & Analytics",
         "category": "Data Engineering / Analytics",
-        "description": (
-            "A SQL Server data warehousing and analytics solution using "
-            "Bronze, Silver, and Gold layers, dimensional modelling, "
-            "ETL transformations, and Power BI reporting."
-        ),
+        "description": "A SQL Server data warehouse built with Bronze, Silver, and Gold layers, dimensional modelling, ETL transformations, and a related sales analytics/reporting repository.",
         "technologies": ["SQL Server", "T-SQL", "ETL", "Star Schema", "Power BI"],
         "status": "Implemented",
         "github_url": "https://github.com/aroy-data001/Data-Warehousing",
-        "related_urls": [
-            {
-                "label": "Sales Analytics Repository",
-                "url": "https://github.com/aroy-data001/Data-analysis-warehousing",
-            }
-        ],
+        "related_urls": [{"label": "Sales Analytics Repository", "url": "https://github.com/aroy-data001/Data-analysis-warehousing"}],
         "demo_url": None,
         "categories": ["data-engineering", "data-warehouse", "sql", "analytics", "bi"],
-        "featured": True,
+        "keywords": ["data warehouse", "data warehousing", "sql server", "medallion", "bronze", "silver", "gold", "etl", "star schema", "dimensional modeling", "dimensional modelling", "power bi", "sales analytics", "business intelligence"],
     },
     {
         "id": "cardiowatch",
         "name": "CardioWatch — Cardiac Risk Monitoring System",
         "category": "Machine Learning / Healthcare",
-        "description": (
-            "A team-based academic project developing a machine-learning "
-            "cardiac risk classification system with a proposed IoT-based "
-            "real-time monitoring architecture."
-        ),
+        "description": "A team-based academic project in development, exploring machine-learning cardiac risk classification and a proposed IoT-based real-time monitoring architecture.",
         "technologies": ["Python", "Scikit-learn", "Pandas", "NumPy", "FastAPI"],
         "status": "In Development",
-        "github_url": (
-            "https://github.com/aroy-data001/"
-            "CardioWatch---Cardiac-Risk-Monitoring-System"
-        ),
+        "github_url": "https://github.com/aroy-data001/CardioWatch---Cardiac-Risk-Monitoring-System",
         "demo_url": None,
         "categories": ["machine-learning", "healthcare", "iot", "python"],
-        "featured": True,
+        "keywords": ["cardiowatch", "cardiac", "heart", "healthcare", "iot", "sensor", "risk prediction", "scikit-learn", "machine learning"],
     },
 ]
 
-PROJECTS_BY_ID = {project["id"]: project for project in PROJECTS}
 
+def find_relevant_projects(message: str, limit: int = 5) -> list[dict]:
+    """Select cards from catalogue using explicit project/technology keywords."""
+    query = message.casefold()
+    project_intent_terms = (
+        "project", "projects", "built", "developed", "portfolio",
+        "github", "repository", "repositories", "work", "show me",
+    )
+    if not any(term in query for term in project_intent_terms):
+        return []
 
-def get_projects(project_ids=None, limit=5):
-    """Return catalogue entries in catalogue order, optionally filtered by IDs."""
-    if project_ids is None:
-        selected = PROJECTS
-    else:
-        requested_ids = set(project_ids)
-        selected = [p for p in PROJECTS if p["id"] in requested_ids]
+    scored = []
+    for project in PROJECTS:
+        score = 0
+        for keyword in project["keywords"]:
+            if keyword in query:
+                score += 3 if " " in keyword else 2
+        for technology in project["technologies"]:
+            if technology.casefold() in query:
+                score += 2
+        if score:
+            scored.append((score, project))
 
-    return selected[:max(0, min(limit, 5))]
+    # A broad projects request should display the full portfolio catalogue.
+    if not scored and any(term in query for term in ("project", "projects", "portfolio", "github", "repositories")):
+        return PROJECTS[:limit]
+
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [project for _, project in scored[:limit]]
