@@ -37,6 +37,23 @@ The assistant uses the candidate's resume as its primary knowledge source and ge
 
 ![AskMeAI Architecture](images/mermaid-diagram.png)
 
+## Application Screenshots
+
+### 1. Landing Page
+The entry point where recruiters can start an AI conversation or evaluate job fit.
+
+![AskMeAI Landing Page](images/landing-page.png)
+
+### 2. AI Portfolio Chatbot
+An interactive assistant that answers questions about education, technical skills, projects, and professional experience using resume-based context.
+
+![AskMeAI Chatbot](images/chat-ai.png)
+
+### 3. Job Description Matching
+Evaluates a candidate's profile against a job description and presents a match score, matching skills, missing skills, and relevant experience.
+
+![AskMeAI Job Matching](images/JD-match.png)
+
 ## Key Features
  
 ### 1. AI-Powered Resume-Based Conversations
