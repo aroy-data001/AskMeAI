@@ -1,345 +1,378 @@
-# AskMeAI — Your AI-Powered Interactive Portfolio
-
-<p align="center">
-&#x20; <b>One link. One conversation. Everything about the candidate.</b>
-</p>
-
 # AskMeAI — AI-Powered Interactive Portfolio
 
-🌐 **Live Demo:** https://askmeai-aroy.vercel.app
+<p align="center"><strong>One link. One conversation. Everything about the candidate.</strong></p>
 
-AskMeAI is an AI-powered interactive portfolio assistant designed to help recruiters, HR professionals, and interviewers explore a candidate's professional profile through natural-language conversations.
+<p align="center"><a href="https://askmeai-aroy.app">Live Application</a> · <a href="https://github.com/aroy-data001/AskMeAI">GitHub Repository</a></p>
 
-Instead of navigating through multiple resume documents and portfolio pages, recruiters can simply interact with AskMeAI and ask questions about the candidate's education, technical skills, projects, experience, and career interests.
+AskMeAI is an AI-powered portfolio assistant that helps recruiters, HR professionals, and interviewers explore a candidate's professional profile through natural-language conversations.
 
-Built using Python, Groq API, and LLM-powered workflows, AskMeAI aims to transform a traditional static resume into an interactive, intelligent professional portfolio.
+Visitors can ask about education, skills, experience, and projects. AskMeAI responds using resume and supporting profile knowledge, streams its answers, and presents relevant projects as structured, clickable cards. It also includes a job-description matching workflow.
 
 ---
 
-## What Makes AskMeAI Different?
+## Features
 
-Traditional resumes provide information in a static format. AskMeAI makes that information conversational.
+### AI portfolio conversations
+- Natural-language Q&A about education, technical skills, experience, projects, and career interests.
+- Resume-based context, supplemented by a separate knowledge source for behavioural and HR-style questions.
+- Conversation history maintained per session by the backend.
+- Token-by-token response streaming from Groq through FastAPI to the React client.
 
-Recruiters can ask questions such as:
+### Structured project discovery
+- A deterministic project catalogue stores verified project descriptions, technologies, statuses, and repository/demo URLs.
+- Keyword-based retrieval selects relevant projects for a recruiter's query.
+- The backend sends project metadata as a separate event in the chat stream.
+- React renders responsive project cards with technology tags and direct repository/demo links.
+- Project URLs come from the catalogue, not from LLM-generated text.
 
-- Tell me about Arkapravo.
-- What are his strongest technical skills?
-- Explain his experience with Python and SQL.
-- What projects has he worked on?
-- Tell me about his data warehousing project.
-- How does his technical background align with a particular job description?
+### Resume–job description matching
+- Accepts a job description through the matching interface.
+- Extracts job requirements into structured data.
+- Evaluates the candidate profile against the extracted requirements.
+- Returns a structured result with a match score, verdict, matching skills, missing skills, relevant experience/projects, and suitability analysis.
 
-The assistant uses the candidate's resume as its primary knowledge source and generates contextual responses using an LLM.
+*The match score is an LLM-generated evaluation and should be treated as an indicative assessment, not an objective hiring decision.*
 
-**The core principle:** Answers should be grounded in the candidate's actual information, not fabricated qualifications or experience.
+### Deployment
+- React frontend deployed on Vercel.
+- FastAPI backend deployed on Render.
+- Configurable CORS origins and frontend API base URL.
 
-## System Architecture
+## Live Application
 
-![AskMeAI Architecture](images/mermaid-diagram.png)
+**[Open AskMeAI](https://askmeai-aroy.app)**
+
+---
 
 ## Application Screenshots
 
-### 1. Landing Page
-The entry point where recruiters can start an AI conversation or evaluate job fit.
-
+### Landing page
 ![AskMeAI Landing Page](images/landing-page.png)
 
-### 2. AI Portfolio Chatbot
-An interactive assistant that answers questions about education, technical skills, projects, and professional experience using resume-based context.
-
+### AI portfolio chat
 ![AskMeAI Chatbot](images/chat-ai.png)
 
-### 3. Job Description Matching
-Evaluates a candidate's profile against a job description and presents a match score, matching skills, missing skills, and relevant experience.
-
+### Job description matching
 ![AskMeAI Job Matching](images/JD-match.png)
 
-## Key Features
- 
-### 1. AI-Powered Resume-Based Conversations
-
-- Natural-language interaction with an AI portfolio assistant.
-- Context-aware responses using resume information.
-- Maintains conversation history during the active CLI session.
-- Streaming responses for a more interactive experience.
-
-### 2. Intelligent Intent Detection
-
-- Identifies whether a recruiter wants normal portfolio information or job-description-based evaluation.
-- Uses an LLM-based intent classification workflow.
-- Routes requests through different processing paths.
-
-### 3. Resume Parsing and Structured Knowledge
-
-- Extracts text from PDF resumes using PyPDF.
-- Converts resume information into structured JSON using an LLM.
-- Uses structured information as the knowledge source for subsequent AI operations.
-
-### 4. Experimental Resume–Job Description Matching
-
-- Accepts a job description from the recruiter.
-- Extracts relevant job requirements into a structured JSON representation.
-- Compares candidate information against job requirements.
-- Generates an evaluation covering matching skills, missing requirements, relevant experience, and overall suitability.
-
-*Note: The resume-matching workflow is currently experimental and undergoing refinement.*
+### Architecture
+![AskMeAI Architecture](images/mermaid-diagram.png)
 
 ---
 
 ## Technology Stack
 
-| Technology    | Purpose                   |
-| ------------- | ------------------------- |
-| Python        | Core application logic    |
-| Groq API      | LLM inference             |
-| Qwen          | Language model            |
-| FastAPI       | Backend API foundation    |
-| Pydantic      | Structured data schemas   |
-| PyPDF         | PDF resume extraction     |
-| Python-dotenv | Environment configuration |
-| Uvicorn       | ASGI server               |
+| Layer | Technologies | Responsibility |
+|---|---|---|
+| Backend | Python, FastAPI, Uvicorn | API endpoints and request handling |
+| LLM | Groq API, openai/gpt-oss-20b | Conversational responses and profile evaluation |
+| Data validation | Pydantic | Structured request and response schemas |
+| Resume processing | PyPDF | PDF text extraction |
+| Configuration | python-dotenv | Environment variable loading |
+| Frontend | React, TypeScript, Vite | User interface and routing |
+| Styling | Tailwind CSS | Responsive interface styling |
+| Streaming | FastAPI StreamingResponse, Fetch ReadableStream | NDJSON event streaming |
+| Hosting | Render, Vercel | Backend and frontend deployment |
 
-## System Architecture
+---
 
-The current prototype follows a modular architecture that separates user interaction, intent detection, LLM communication, and resume processing.
+## System Design
+
+The application separates LLM-generated conversation from deterministic project metadata.
 
 ```text
-                 Recruiter / HR
-                       |
-                       v
-                User Input (CLI)
-                       |
-                       v
-                 Intent Detection
-                       |
-              +--------+--------+
-              |                 |
-              v                 v
-         Normal Chat       Job Matching
-              |                 |
-              v                 v
-         Chat Handler      JD Extraction
-              |                 |
-              v                 v
-         Resume Context    Structured JD
-              |                 |
-              v                 v
-          Groq API         Resume Evaluation
-              |                 |
-              v                 v
-       Streaming Answer    Match Evaluation
-              |                 |
-              +--------+--------+
-                       |
-                       v
-                  User Output
+                         Recruiter
+                             |
+                             v
+                     React + TypeScript
+                             |
+                   POST /chat (NDJSON)
+                             |
+                             v
+                       FastAPI API
+                             |
+              +--------------+--------------+
+              |                             |
+              v                             v
+       Chat / LLM Handler            Project Catalogue
+              |                      (verified metadata)
+              v                             |
+           Groq API                         |
+              |                             |
+              +--------------+--------------+
+                             |
+                     NDJSON event stream
+                             |
+              +--------------+--------------+
+              |                             |
+              v                             v
+       Streamed text reply             Project metadata
+              |                             |
+              v                             v
+       Chat message UI                 Project cards
+
+
+       Recruiter Job Description
+                    |
+                    v
+                POST /match
+                    |
+                    v
+          JD extraction + evaluation
+                    |
+                    v
+           Structured JSON response
+                    |
+                    v
+             Match results UI
 ```
 
-### Resume Processing Workflow
+### Chat streaming protocol
+
+The POST /chat endpoint returns newline-delimited JSON (NDJSON). Events include:
+
+| Event | Purpose |
+|---|---|
+| session | Provides the conversation session ID |
+| projects | Supplies relevant project cards from the trusted catalogue, when applicable |
+| token | Carries a generated text chunk |
+| done | Marks successful completion |
+| error | Reports a response-generation error |
+
+The frontend reads the response body as a stream, parses each event, updates the assistant message incrementally, and attaches project metadata to the same message.
+
+### Project catalogue design
+
+Project details are maintained in **app/data/projects.py**. The catalogue is the source of truth for project names, descriptions, technologies, development status, and links.
+
+The retrieval function selects catalogue entries based on terms in the recruiter's query. The LLM is separately instructed to use the same verified catalogue when discussing projects. This separation reduces the risk of fabricated project names, links, or completion claims.
+
+---
+
+## Portfolio Projects Shown in AskMeAI
+
+| Project | Focus | Status |
+|---|---|---|
+| [AskMeAI](https://github.com/aroy-data001/AskMeAI) | AI portfolio assistant, FastAPI, Groq, React | Deployed |
+| [Resume Parser & Job Match Evaluator](https://github.com/aroy-data001/resume-parser) | Resume extraction, structured parsing, LLM-based evaluation | CLI implementation |
+| [Data Warehouse](https://github.com/aroy-data001/Data-Warehousing) | SQL Server, Bronze/Silver/Gold layers, dimensional modelling | Implemented |
+| [Sales Analytics](https://github.com/aroy-data001/Data-analysis-warehousing) | SQL analytics and reporting | Analytics repository |
+| [CardioWatch](https://github.com/aroy-data001/CardioWatch---Cardiac-Risk-Monitoring-System) | Cardiac risk classification and proposed IoT monitoring architecture | In development |
+
+---
+
+## Repository Structure
 
 ```text
-PDF Resume
-    |
-    v
-PyPDF Extraction
-    |
-    v
-Raw Resume Text
-    |
-    v
-LLM-Based Structuring
-    |
-    v
-Structured Resume JSON
-    |
-    v
-AskMeAI Knowledge Source
+AskMeAI/
+├── app/
+│   ├── core/
+│   │   ├── chat_handler.py
+│   │   ├── client.py
+│   │   ├── intent_search.py
+│   │   └── user_intent_check.py
+│   ├── data/
+│   │   └── projects.py
+│   ├── routes/
+│   │   └── chats.py
+│   ├── schemas/
+│   │   ├── job_schema.py
+│   │   └── resume_schema.py
+│   ├── services/
+│   │   ├── knowledge_service.py
+│   │   ├── resume_format.py
+│   │   └── resume_parse.py
+│   └── pyproject.toml
+├── data/
+│   ├── Arkapravo_Roy_AI_GenAI_Resume.pdf
+│   └── soft_questions.md
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── config/
+│   │   ├── hooks/
+│   │   └── pages/
+│   ├── package.json
+│   └── vite.config.ts
+├── images/
+├── requirements.txt
+└── README.md
 ```
 
 ---
 
-## Project Structure
-
-```text
-AskMeAI/
-│
-├── app/
-│   ├── core/
-│   │   ├── client.py
-│   │   ├── chat_handler.py
-│   │   ├── intent_search.py
-│   │   └── user_intent_check.py
-│   │
-│   ├── routes/
-│   │   └── chats.py
-│   │
-│   ├── schemas/
-│   │   ├── job_schema.py
-│   │   └── resume_schema.py
-│   │
-│   ├── services/
-│   │   ├── resume_parse.py
-│   │   └── resume_format.py
-│   │
-│   └── main.py
-│
-├── data/
-│   └── [Your resume PDF]
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-## Getting Started
+## Run Locally
 
 ### Prerequisites
-
-- Python 3.14 or compatible environment as specified in the project configuration.
+- Python 3.14 or later, as specified by the backend project configuration.
+- Node.js and npm.
 - A Groq API key.
-- Git.
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AskMeAI.git
+git clone https://github.com/aroy-data001/AskMeAI.git
 cd AskMeAI
 ```
 
-### 2. Create a virtual environment
+### 2. Configure the backend
+
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it:
-
-**Windows:**
+Windows PowerShell:
 
 ```powershell
-.venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 ```
 
-**Linux / macOS:**
+Linux/macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
-
-The project dependencies are specified in `app/pyproject.toml`.
-
-Using UV:
+Install backend dependencies:
 
 ```bash
-cd app
-uv sync
-cd ..
+pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
-
-Create a `.env` file in the project root:
+Create a root-level .env file:
 
 ```env
 groq_api_key=YOUR_GROQ_API_KEY
+CORS_ORIGINS=http://localhost:5173
 ```
 
-Never commit your API key to GitHub.
+Do not commit your API key or other secrets.
 
-### 5. Add your resume
+The backend loads the configured resume and supporting knowledge files from the data/ directory. Keep the required files in place.
 
-Place your PDF resume inside:
-
-```text
-data/Arkapravo_Roy_AI_GenAI_Resume.pdf
-```
-
-Update the filename in the application if yours is different.
-
-### 6. Run AskMeAI
-
-From the project root:
+Start the API from the repository root:
 
 ```bash
-python -m app.core.user_intent_check
+uvicorn app.routes.chats:app --reload
 ```
 
-Start interacting with AskMeAI through the terminal.
+The API is available at http://127.0.0.1:8000.
 
-Type `exit` to end the conversation.
+### 3. Configure the frontend
 
----
+Open a second terminal:
 
-## Engineering Concepts Explored
+```bash
+cd frontend
+npm install
+```
 
-This project is also a practical exploration of AI Engineering concepts:
+Create frontend/.env.local:
 
-- LLM API integration.
-- System and user prompt design.
-- Intent classification.
-- Prompt chaining.
-- Structured LLM outputs using JSON.
-- Resume information extraction.
-- Conversation history management.
-- Token streaming.
-- Conditional execution workflows.
-- Separation of concerns in Python applications.
-- API development foundations with FastAPI.
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
 
-## Development Roadmap
+Start the frontend development server:
 
-AskMeAI is being developed incrementally.
+```bash
+npm run dev
+```
 
-- [x] Groq API integration.
-- [x] PDF resume extraction.
-- [x] LLM-based resume structuring.
-- [x] Resume-based conversational prototype.
-- [x] LLM-based intent detection.
-- [x] Streaming responses.
-- [x] Basic conversation history.
-- [x] Initial JD extraction and resume evaluation workflow.
-- [x] Improve resume-JD matching reliability.
-- [x] Validate LLM outputs against Pydantic schemas.
-- [ ] Complete FastAPI integration.
-- [ ] Build an interactive frontend.
-- [ ] Implement isolated conversation sessions.
-- [ ] Deploy the application publicly.
+Vite will print the local frontend URL, usually http://localhost:5173.
 
-## Future Vision
+For a production build:
 
-The long-term goal is to turn AskMeAI into a publicly accessible AI portfolio that can represent a candidate professionally.
-
-Potential improvements include:
-
-- A modern conversational web interface.
-- Project-specific knowledge sources.
-- Better context retrieval as the knowledge base grows.
-- Session-based conversation management.
-- More reliable, evidence-based job compatibility analysis.
-- Public deployment with a shareable portfolio URL.
+```bash
+npm run build
+```
 
 ---
 
-## About the Developer
+## API Endpoints
 
-**Arkapravo Roy**
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | / | Backend health response |
+| POST | /chat | Streams chat events and relevant project metadata as NDJSON |
+| POST | /match | Returns a structured job-description matching result as JSON |
 
-Computer Science and Engineering undergraduate at Government College of Engineering and Ceramic Technology (GCECT).
+### Example chat request
+
+```json
+{
+  "session_id": null,
+  "message": "Show me your data engineering projects"
+}
+```
+
+The first response creates a session ID. Send that ID with subsequent requests to continue the same conversation.
+
+### Example job-match request
+
+```json
+{
+  "job_description": "Looking for a Python developer with SQL and API development experience..."
+}
+```
+
+---
+
+## Engineering Concepts Practiced
+
+- Integrating an LLM through a provider API.
+- Designing system prompts and grounding model responses in supplied knowledge.
+- Extracting and structuring PDF resume content.
+- Using Pydantic models for structured data.
+- Building REST APIs with FastAPI.
+- Managing conversation state using session identifiers.
+- Streaming LLM output using NDJSON and browser streams.
+- Separating deterministic application data from probabilistic LLM output.
+- Building keyword-based retrieval over a structured project catalogue.
+- Connecting a React/TypeScript frontend to a Python backend.
+- Managing environment variables, CORS, and deployment configuration.
+
+---
+
+## Current Limitations
+
+- Project discovery currently uses keyword-based matching; it is not semantic search or a vector database.
+- Conversation history is held in backend memory and is not persistent across server restarts.
+- Job matching is an LLM-based evaluation and may vary between runs.
+- Resume extraction uses PDF text extraction; scanned documents requiring OCR are not covered by the current workflow.
+- The backend requires the configured resume and supporting knowledge files.
+
+---
+
+## Roadmap
+
+- [x] Integrate Groq API for LLM responses.
+- [x] Extract and structure resume information.
+- [x] Build a resume-grounded conversational assistant.
+- [x] Add FastAPI chat and job-matching endpoints.
+- [x] Stream chat responses to the frontend.
+- [x] Maintain session-based conversation history.
+- [x] Add structured project catalogue and relevant project cards.
+- [x] Deploy frontend and backend.
+- [ ] Add persistent conversation storage.
+- [ ] Improve project retrieval beyond keyword matching.
+- [ ] Add automated tests for API routes, retrieval, and stream parsing.
+- [ ] Improve evaluation consistency and observability for job matching.
+
+---
+
+## About
+
+**Arkapravo Roy**  
+Computer Science and Engineering student at Government College of Engineering and Ceramic Technology (GCECT).
 
 Interested in AI Engineering, Applied AI, Backend Development, and Data Engineering.
 
-Currently exploring how LLMs, APIs, structured data, and backend systems can be combined to build practical AI applications.
+AskMeAI is a practical AI Engineering portfolio project focused on understanding how LLM APIs, structured data, backend services, streaming, and frontend applications work together.
 
-**AskMeAI is part of my ongoing AI Engineering learning journey, built with an emphasis on understanding the underlying engineering rather than relying entirely on high-level frameworks.**
+## Feedback
 
----
-
-## Contributing
-
-This is currently a personal learning and portfolio project. Suggestions, feedback, and technical discussions are welcome.
-
-## License
-
-A license can be added once the project's distribution and usage terms are decided.
+This is a personal portfolio and learning project. Suggestions and technical feedback are welcome.
