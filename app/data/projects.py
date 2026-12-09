@@ -41,7 +41,7 @@ PROJECTS = [
         "related_urls": [{"label": "Sales Analytics Repository", "url": "https://github.com/aroy-data001/Data-analysis-warehousing"}],
         "demo_url": None,
         "categories": ["data-engineering", "data-warehouse", "sql", "analytics", "bi"],
-        "keywords": ["data warehouse", "data warehousing", "sql server", "medallion", "bronze", "silver", "gold", "etl", "star schema", "dimensional modeling", "dimensional modelling", "power bi", "sales analytics", "business intelligence"],
+        "keywords": ["data engineering", "data engineer", "data warehouse", "data warehousing", "sql server", "medallion", "bronze", "silver", "gold", "etl", "star schema", "dimensional modeling", "dimensional modelling", "power bi", "sales analytics", "business intelligence", "analytics"],
     },
     {
         "id": "cardiowatch",
