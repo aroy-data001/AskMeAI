@@ -4,6 +4,10 @@
 &#x20; <b>One link. One conversation. Everything about the candidate.</b>
 </p>
 
+# AskMeAI — AI-Powered Interactive Portfolio
+
+🌐 **Live Demo:** https://askmeai-aroy.vercel.app
+
 AskMeAI is an AI-powered interactive portfolio assistant designed to help recruiters, HR professionals, and interviewers explore a candidate's professional profile through natural-language conversations.
 
 Instead of navigating through multiple resume documents and portfolio pages, recruiters can simply interact with AskMeAI and ask questions about the candidate's education, technical skills, projects, experience, and career interests.
