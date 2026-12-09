@@ -11,8 +11,17 @@ from app.services.resume_parse import extract_resume
 from app.services.resume_format import create_resume_json
 from app.schemas.job_schema import job_final_schema
 from app.services.knowledge_service import get_knowledge_base
+from app.data.projects import PROJECTS
 
 parsed_resume, json_resume, soft_questions = get_knowledge_base()
+
+# Authoritative catalogue supplied to the model to prevent invented project claims.
+project_knowledge = "\\n".join(
+    f"- {project['name']}: {project['description']} "
+    f"Technologies: {', '.join(project['technologies'])}. "
+    f"Status: {project['status']}."
+    for project in PROJECTS
+)
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 resume_path = BASE_DIR / "data" / "Arkapravo_Roy_AI_GenAI_Resume.pdf"
@@ -40,6 +49,17 @@ internship dates, achievements, and professional experience.
 
 Use this source for strengths, weaknesses, motivation, career goals,
 teamwork, behavioural questions, and interview-style questions.
+
+PROJECT CATALOGUE (authoritative source for portfolio projects):
+{project_knowledge}
+
+PROJECT RESPONSE RULES:
+- The catalogue above is the ONLY allowed source for project names, descriptions, technologies and status.
+- Never invent, infer, rename, or add projects absent from this catalogue.
+- Preserve each project's status. Never describe an in-development project as completed, deployed, or fully implemented.
+- When the user asks to see/list projects or asks which projects are relevant, the frontend displays structured project cards separately. Respond with a short introduction of one or two sentences. Do NOT create a Markdown table, project-by-project list, or duplicate card details.
+- For a question about one specific project, answer that question using the catalogue and resume evidence; do not list unrelated projects.
+- Never output raw Markdown table syntax.
 
 SOURCE RULES:
 - Prefer resume information for factual professional claims.
