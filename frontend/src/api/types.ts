@@ -1,6 +1,19 @@
-// Mirrors the FastAPI/Pydantic schemas in app/routes/chats.py and app/schemas/job_schema.py
+// Mirrors the FastAPI/Pydantic schemas and streaming chat events.
 export interface ChatRequest { session_id: string | null; message: string }
 export interface ChatResponse { session_id: string; message: string }
+
+export interface PortfolioProject {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  technologies: string[];
+  status: string;
+  github_url: string;
+  demo_url: string | null;
+  related_urls?: { label: string; url: string }[];
+}
+
 export interface RelevantProject { name: string; relevance: string }
 export interface JDEvaluation {
   matching_skills: string[]; missing_skills: string[]; relevant_experience: string[];
