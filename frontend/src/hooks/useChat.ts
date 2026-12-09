@@ -1,13 +1,17 @@
-import { useCallback, useRef, useState } from "react";
-import { sendChat } from "../api/endpoints";
 
-export interface Msg { id: number; role: "user" | "assistant" | "error"; text: string }
+import { useCallback, useRef, useState } from "react";
+import { postStream } from "../api/client";
+
+export interface Msg {
+  id: number;
+  role: "user" | "assistant" | "error";
+  text: string;
+}
 
 export function useChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loading, setLoading] = useState(false);
-  // Session ID: null on the first request, then the backend's ID is reused for every later message.
-  // A ref so it is always current inside async callbacks and never regenerated per message.
+
   const sessionId = useRef<string | null>(null);
   const lastText = useRef("");
   const busy = useRef(false);
@@ -15,18 +19,76 @@ export function useChat() {
 
   const send = useCallback(async (raw: string, isRetry = false) => {
     const text = raw.trim();
+
     if (!text || busy.current) return;
-    busy.current = true; setLoading(true); lastText.current = text;
-    setMessages((m) => [...m.filter((x) => x.role !== "error"), ...(isRetry ? [] : [{ id: nextId.current++, role: "user" as const, text }])]);
+
+    busy.current = true;
+    setLoading(true);
+    lastText.current = text;
+
+    const assistantId = nextId.current++;
+
+    setMessages((current) => {
+      const cleaned = current.filter((message) => message.role !== "error");
+
+      return [
+        ...cleaned,
+        ...(isRetry ? [] : [{
+          id: nextId.current++,
+          role: "user" as const,
+          text
+        }]),
+        {
+          id: assistantId,
+          role: "assistant" as const,
+          text: ""
+        }
+      ];
+    });
+
     try {
-      const res = await sendChat({ session_id: sessionId.current, message: text });
-      sessionId.current = res.session_id;
-      setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text: res.message }]);
-    } catch (e) {
-      setMessages((m) => [...m, { id: nextId.current++, role: "error", text: e instanceof Error ? e.message : "Unknown error" }]);
-    } finally { busy.current = false; setLoading(false); }
+      await postStream(
+        "/chat",
+        {
+          session_id: sessionId.current,
+          message: text
+        },
+        (event) => {
+          if (event.type === "session" && event.session_id) {
+            sessionId.current = event.session_id;
+          }
+
+          if (event.type === "token" && event.content) {
+            setMessages((current) =>
+              current.map((message) =>
+                message.id === assistantId
+                  ? { ...message, text: message.text + event.content }
+                  : message
+              )
+            );
+          }
+        }
+      );
+    } catch (error) {
+      setMessages((current) => [
+        ...current.filter((message) => message.id !== assistantId),
+        {
+          id: nextId.current++,
+          role: "error",
+          text: error instanceof Error ? error.message : "Unknown error"
+        }
+      ]);
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
   }, []);
 
-  const retry = useCallback(() => send(lastText.current, true), [send]);
+  const retry = useCallback(() => {
+    if (lastText.current) {
+      void send(lastText.current, true);
+    }
+  }, [send]);
+
   return { messages, loading, send, retry };
 }

@@ -10,11 +10,12 @@ from groq.types.chat.completion_create_params import ResponseFormatResponseForma
 from app.services.resume_parse import extract_resume
 from app.services.resume_format import create_resume_json
 from app.schemas.job_schema import job_final_schema
-from app.services.knowledge_service import get_resume_json
+from app.services.knowledge_service import get_knowledge_base
+
+parsed_resume, json_resume, soft_questions = get_knowledge_base()
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 resume_path = BASE_DIR / "data" / "Arkapravo_Roy_AI_GenAI_Resume.pdf"
-parsed_resume, json_resume = get_resume_json()
 
 sys_prompt = f"""
 You are AskMeAI, an AI-powered professional portfolio assistant representing Arkapravo Roy.
@@ -25,9 +26,31 @@ IDENTITY:
 - The person interacting with you is an external user, such as an HR professional, recruiter, interviewer, or reviewer.
 - Never assume the user is Arkapravo.
 
-KNOWLEDGE SOURCE:
-Use the following resume information as your primary source of truth:
-{parsed_resume}. Also don't write that he is working somewhere else. If the internship or job period has a starting and ending date, mention that the job or internship has ended or he has worked there for this much duration.
+
+KNOWLEDGE SOURCES:
+
+1. PROFESSIONAL PROFILE / RESUME:
+{parsed_resume}
+
+Use this source for education, technical skills, projects, employment,
+internship dates, achievements, and professional experience.
+
+2. HR / SOFT-SKILLS KNOWLEDGE:
+{soft_questions}
+
+Use this source for strengths, weaknesses, motivation, career goals,
+teamwork, behavioural questions, and interview-style questions.
+
+SOURCE RULES:
+- Prefer resume information for factual professional claims.
+- Use the HR knowledge file for personal and behavioural questions.
+- Never invent personal experiences, personality traits, or achievements.
+- If an answer is marked [CONFIRM], do not present it as an established fact.
+- If information is unavailable, clearly state that it is not confirmed.
+- Do not confuse suggested interview wording with verified experience.
+- For questions involving both technical experience and personal qualities,
+  combine relevant information from both sources.
+
 
 BEHAVIOUR RULES:
 1. Answer questions about Arkapravo's education, technical skills, projects, experience, and career interests using the provided information.
@@ -61,9 +84,14 @@ def handle_chat(user_prompt, conversation_history):
     }
 
     conversation_history.append(user_msg)
+    stream_text = ""
     try:
-        response = client.chat.completions.create(model=model, messages=conversation_history, temperature=0, stream=False)
-        stream_text = response.choices[0].message.content
+        response = client.chat.completions.create(model=model, messages=conversation_history, temperature=0, stream=True)
+        for chunk in response:
+            stream = chunk.choices[0].delta.content
+            if stream:
+                stream_text += stream
+                yield stream
         if not stream_text:
             raise ValueError("AI returned nothing!")
         
@@ -123,7 +151,7 @@ def extract_jd(jd):
 
     jd_message : list[ChatCompletionMessageParam] = [sys_msg_1, user_msg]
 
-    response = client.chat.completions.create(model=model, messages=jd_message, temperature=0, response_format=response_format)
+    response = client.chat.completions.create(model=model, messages=jd_message, temperature=0, response_format=response_format, max_completion_tokens=2048)
 
     response_text = response.choices[0].message.content
 
@@ -205,7 +233,7 @@ def evaluate_resume(jd_json):
         "type": "json_object"
     }
 
-    response = client.chat.completions.create(model=model, messages=messages, response_format=response_format)
+    response = client.chat.completions.create(model=model, messages=messages, response_format=response_format, max_completion_tokens=4096)
 
     return response.choices[0].message.content
 
